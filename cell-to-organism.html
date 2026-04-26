@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cell to Organism — The Living Hierarchy</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: rgba(255,255,255,0.08);
+    --text: #e8edf5;
+    --muted: #8a97b0;
+    --cell: #4ade80;
+    --tissue: #38bdf8;
+    --organ: #f472b6;
+    --system: #fb923c;
+    --organism: #a78bfa;
+    --accent: #f59e0b;
+    --glow-cell: rgba(74,222,128,0.3);
+    --glow-tissue: rgba(56,189,248,0.3);
+    --glow-organ: rgba(244,114,182,0.3);
+    --glow-system: rgba(251,146,60,0.3);
+    --glow-organism: rgba(167,139,250,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(10,15,26,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+  nav .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  nav .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    transition: color 0.2s;
+  }
+  nav .nav-links a:hover { color: var(--text); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(167,139,250,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 20% 80%, rgba(74,222,128,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 80% 20%, rgba(56,189,248,0.08) 0%, transparent 60%);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .hero h1 span { color: var(--accent); font-style: italic; }
+  .hero p {
+    max-width: 560px;
+    color: var(--muted);
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+  .hero-scroll {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    position: relative;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+  .hero-scroll svg { width: 24px; height: 24px; }
+
+  /* HIERARCHY SECTION */
+  .section {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .section-label {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+  .section-desc {
+    color: var(--muted);
+    max-width: 600px;
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    font-size: 0.95rem;
+  }
+
+  /* LEVEL CARDS */
+  .levels {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .level-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    background: var(--card);
+    transition: box-shadow 0.3s, transform 0.3s;
+    cursor: pointer;
+  }
+  .level-card:hover {
+    transform: translateY(-3px);
+  }
+  .level-card.cell:hover { box-shadow: 0 8px 40px var(--glow-cell); }
+  .level-card.tissue:hover { box-shadow: 0 8px 40px var(--glow-tissue); }
+  .level-card.organ:hover { box-shadow: 0 8px 40px var(--glow-organ); }
+  .level-card.system:hover { box-shadow: 0 8px 40px var(--glow-system); }
+  .level-card.organism:hover { box-shadow: 0 8px 40px var(--glow-organism); }
+  .level-card:nth-child(even) { direction: rtl; }
+  .level-card:nth-child(even) > * { direction: ltr; }
+
+  .level-visual {
+    position: relative;
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .level-info {
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .level-badge {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border-radius: 100px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    width: fit-content;
+  }
+  .cell .level-badge { background: rgba(74,222,128,0.15); color: var(--cell); }
+  .tissue .level-badge { background: rgba(56,189,248,0.15); color: var(--tissue); }
+  .organ .level-badge { background: rgba(244,114,182,0.15); color: var(--organ); }
+  .system .level-badge { background: rgba(251,146,60,0.15); color: var(--system); }
+  .organism .level-badge { background: rgba(167,139,250,0.15); color: var(--organism); }
+
+  .level-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 0.8rem;
+  }
+  .level-info p {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 0.92rem;
+    margin-bottom: 1.2rem;
+  }
+  .level-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .example-tag {
+    padding: 0.25rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* CANVAS ANIMATIONS */
+  canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+
+  /* FLOW SECTION */
+  .flow-section {
+    padding: 5rem 2rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .flow-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .flow-chain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-top: 3rem;
+  }
+  .flow-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    padding: 1.2rem 1rem;
+    border-radius: 12px;
+    transition: background 0.2s;
+  }
+  .flow-node:hover { background: rgba(255,255,255,0.04); }
+  .flow-node .icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    transition: transform 0.3s;
+  }
+  .flow-node:hover .icon { transform: scale(1.15); }
+  .flow-node .icon.cell { background: rgba(74,222,128,0.15); box-shadow: 0 0 20px var(--glow-cell); }
+  .flow-node .icon.tissue { background: rgba(56,189,248,0.15); box-shadow: 0 0 20px var(--glow-tissue); }
+  .flow-node .icon.organ { background: rgba(244,114,182,0.15); box-shadow: 0 0 20px var(--glow-organ); }
+  .flow-node .icon.system { background: rgba(251,146,60,0.15); box-shadow: 0 0 20px var(--glow-system); }
+  .flow-node .icon.organism { background: rgba(167,139,250,0.15); box-shadow: 0 0 20px var(--glow-organism); }
+  .flow-node span {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    font-weight: 500;
+  }
+  .flow-arrow {
+    font-size: 1.5rem;
+    color: var(--border);
+    padding: 0 0.2rem;
+    margin-top: -0.5rem;
+  }
+
+  /* FEEDBACK LOOP */
+  .feedback-section {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .feedback-diagram {
+    position: relative;
+    margin-top: 3rem;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--card);
+    padding: 3rem 2rem;
+    overflow: hidden;
+  }
+  .feedback-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(167,139,250,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .feedback-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 2rem;
+    align-items: start;
+    position: relative;
+    z-index: 1;
+  }
+  .feedback-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .feedback-side h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+  }
+  .feedback-side.organism-side h4 { color: var(--organism); }
+  .feedback-side.cell-side h4 { color: var(--cell); }
+  .feedback-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.6;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .feedback-item:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.15);
+    color: var(--text);
+  }
+  .feedback-item .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 0.35rem;
+    flex-shrink: 0;
+  }
+  .organism-side .dot { background: var(--organism); }
+  .cell-side .dot { background: var(--cell); }
+
+  .feedback-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 2rem;
+  }
+  .cycle-icon {
+    font-size: 2.5rem;
+    animation: spin-slow 8s linear infinite;
+  }
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .cycle-label {
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* PROCESS SECTION */
+  .process-section {
+    padding: 5rem 2rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .process-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .process-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin: 2rem 0;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 0.5rem 1.2rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    border-color: rgba(255,255,255,0.2);
+  }
+  .tab-content {
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+  .tab-content.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .process-step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .process-step:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.05);
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+    line-height: 1;
+  }
+  .step-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .step-title {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+  }
+  .step-desc {
+    color: var(--muted);
+    font-size: 0.83rem;
+    line-height: 1.7;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  footer strong { color: var(--accent); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .level-card { grid-template-columns: 1fr; direction: ltr !important; }
+    .level-card:nth-child(even) { direction: ltr; }
+    .level-visual { min-height: 200px; }
+    .feedback-grid { grid-template-columns: 1fr; }
+    .feedback-center { flex-direction: row; padding-top: 0; }
+    nav .nav-links { display: none; }
+  }
+
+  /* Particle dots for bg */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: float-particle linear infinite;
+  }
+  @keyframes float-particle {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.4; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Living Hierarchy</div>
+  <ul class="nav-links">
+    <li><a href="#levels">Levels</a></li>
+    <li><a href="#flow">Flow</a></li>
+    <li><a href="#feedback">Cell ↔ Organism</a></li>
+    <li><a href="#processes">Processes</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <p class="section-label" style="position:relative">From the Smallest Unit to the Living Whole</p>
+  <h1>How <span>Cells</span> Build<br>an Organism</h1>
+  <p>Every living being is a masterpiece of organisation — from a single microscopic cell to trillions working in harmony. Explore the hierarchy of life and the remarkable feedback between cells and the body they create.</p>
+  <div class="hero-scroll">
+    <span>Scroll to explore</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section class="section" id="levels">
+  <p class="section-label">The Hierarchy of Life</p>
+  <h2 class="section-title">Five Levels of<br>Biological Organisation</h2>
+  <p class="section-desc">Life is organised in layers — each level more complex than the last, built from the level below it.</p>
+
+  <div class="levels">
+
+    <!-- CELL -->
+    <div class="level-card cell">
+      <div class="level-visual" id="canvas-cell">
+        <canvas id="cellCanvas"></canvas>
+      </div>
+      <div class="level-info">
+        <span class="level-badge">Level 1</span>
+        <h3>The Cell</h3>
+        <p>The cell is the basic structural and functional unit of all living organisms. It carries out all processes necessary for life — obtaining energy, growing, responding to the environment, and reproducing.</p>
+        <div class="level-examples">
+          <span class="example-tag">Muscle cell</span>
+          <span class="example-tag">Nerve cell</span>
+          <span class="example-tag">Blood cell</span>
+          <span class="example-tag">Epithelial cell</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TISSUE -->
+    <div class="level-card tissue">
+      <div class="level-visual" id="canvas-tissue">
+        <canvas id="tissueCanvas"></canvas>
+      </div>
+      <div class="level-info">
+        <span class="level-badge">Level 2</span>
+        <h3>Tissue</h3>
+        <p>When similar types of cells group together to perform a common function, they form a tissue. The word itself means "to weave" — like threads woven into fabric.</p>
+        <div class="level-examples">
+          <span class="example-tag">Muscle tissue</span>
+          <span class="example-tag">Nervous tissue</span>
+          <span class="example-tag">Connective tissue</span>
+          <span class="example-tag">Epithelial tissue</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORGAN -->
+    <div class="level-card organ">
+      <div class="level-visual">
+        <canvas id="organCanvas"></canvas>
+      </div>
+      <div class="level-info">
+        <span class="level-badge">Level 3</span>
+        <h3>Organ</h3>
+        <p>Different tissues come together to form an organ — a structure with a specific role. An organ may contain multiple tissue types all contributing to one unified job.</p>
+        <div class="level-examples">
+          <span class="example-tag">Heart</span>
+          <span class="example-tag">Lungs</span>
+          <span class="example-tag">Stomach</span>
+          <span class="example-tag">Liver</span>
+          <span class="example-tag">Brain</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORGAN SYSTEM -->
+    <div class="level-card system">
+      <div class="level-visual">
+        <canvas id="systemCanvas"></canvas>
+      </div>
+      <div class="level-info">
+        <span class="level-badge">Level 4</span>
+        <h3>Organ System</h3>
+        <p>A group of organs working together toward a shared physiological purpose forms an organ system. These systems are interconnected — none works in isolation.</p>
+        <div class="level-examples">
+          <span class="example-tag">Digestive system</span>
+          <span class="example-tag">Circulatory system</span>
+          <span class="example-tag">Nervous system</span>
+          <span class="example-tag">Respiratory system</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORGANISM -->
+    <div class="level-card organism">
+      <div class="level-visual">
+        <canvas id="organismCanvas"></canvas>
+      </div>
+      <div class="level-info">
+        <span class="level-badge">Level 5</span>
+        <h3>Organism</h3>
+        <p>All organ systems together constitute a complete, living organism — capable of independent existence, interaction with the environment, growth, and reproduction.</p>
+        <div class="level-examples">
+          <span class="example-tag">Human</span>
+          <span class="example-tag">Tree</span>
+          <span class="example-tag">Fish</span>
+          <span class="example-tag">Bacteria</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FLOW -->
+<section class="flow-section" id="flow">
+  <div class="flow-inner">
+    <p class="section-label">The Building Chain</p>
+    <h2 class="section-title">Cell → Tissue → Organ → System → Organism</h2>
+    <p class="section-desc">Each level emerges from the one below. This is called hierarchical organisation — a defining feature of all living things.</p>
+
+    <div class="flow-chain">
+      <div class="flow-node">
+        <div class="icon cell">🦠</div>
+        <span>Cell</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="icon tissue">🧬</div>
+        <span>Tissue</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="icon organ">🫀</div>
+        <span>Organ</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="icon system">⚙️</div>
+        <span>Organ System</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="icon organism">🧍</div>
+        <span>Organism</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEEDBACK LOOP -->
+<section class="feedback-section" id="feedback">
+  <p class="section-label">The Remarkable Connection</p>
+  <h2 class="section-title">Cell and Organism —<br>A Two-Way Relationship</h2>
+  <p class="section-desc">The organism does not just passively house its cells. It actively supports them — and in return, every cellular activity sustains the organism. They are interdependent.</p>
+
+  <div class="feedback-diagram">
+    <div class="feedback-bg"></div>
+    <div class="feedback-grid">
+
+      <div class="feedback-side organism-side">
+        <h4>🧍 What the Organism does for the Cell</h4>
+        <div class="feedback-item">
+          <div class="dot"></div>
+          <span>Digests food and breaks complex molecules into glucose, amino acids, and fatty acids that cells can absorb.</span>
+        </div>
+        <div class="feedback-item">
+          <div class="dot"></div>
+          <span>The circulatory system delivers oxygen and nutrients to every cell through blood vessels.</span>
+        </div>
+        <div class="feedback-item">
+          <div class="dot"></div>
+          <span>Removes waste products (CO₂, urea) produced by cellular metabolism via lungs, kidneys, and skin.</span>
+        </div>
+        <div class="feedback-item">
+          <div class="dot"></div>
+          <span>Maintains temperature, pH, and fluid balance — the stable environment cells need to function.</span>
+        </div>
+        <div class="feedback-item">
+          <div class="dot"></div>
+          <span>Sends hormonal and neural signals to regulate cell behaviour and gene expression.</span>
+        </div>
+      </div>
+
+      <div class="feedback-center">
+        <div class="cycle-icon">🔄</div>
+        <div class="cycle-label">Mutual<br>Dependence</div>
+      </div>
+
+      <div class="feedback-side cell-side">
+        <h4>🦠 What the Cell does for the Organism</h4>
+        <div class="feedback-item">
+          <div class="dot"></div>
+          <span>Performs cellular respiration — converting glucose and oxygen into energy (ATP) that powers all body functions.</span>
+        </div>
+        <div class="feedback-item">
+          <div class="dot"></div>
+          <span>Replicates DNA and divides — enabling growth, repair of damaged tissues, and replacement of old cells.</span>
+        </div>
+        <div class="feedback-item">
+          <div class="dot"></div>
+          <span>Transcription and translation (gene expression) produce proteins — enzymes, hormones, antibodies — vital for the organism.</span>
+        </div>
+        <div class="feedback-item">
+          <div class="dot"></div>
+          <span>Specialised cells carry out dedicated tasks: neurons transmit signals, muscle cells contract, immune cells defend.</span>
+        </div>
+        <div class="feedback-item">
+          <div class="dot"></div>
+          <span>Through collective growth and division, cells build and maintain every tissue, organ, and system of the body.</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROCESSES -->
+<section class="process-section" id="processes">
+  <div class="process-inner">
+    <p class="section-label">Inside the Cell</p>
+    <h2 class="section-title">Key Cellular Processes</h2>
+    <p class="section-desc">Once nutrients arrive at the cell, a series of remarkable processes take place — each one contributing to the life of the whole organism.</p>
+
+    <div class="process-tabs">
+      <button class="tab-btn active" onclick="showTab('respiration')">Respiration</button>
+      <button class="tab-btn" onclick="showTab('replication')">DNA Replication</button>
+      <button class="tab-btn" onclick="showTab('transcription')">Transcription</button>
+      <button class="tab-btn" onclick="showTab('division')">Cell Division</button>
+    </div>
+
+    <div class="tab-content active" id="tab-respiration">
+      <div class="process-steps">
+        <div class="process-step">
+          <div class="step-num">1</div>
+          <div class="step-icon">🍬</div>
+          <div class="step-title">Glucose Enters</div>
+          <div class="step-desc">Glucose from digested food enters the cell through the cell membrane via transport proteins.</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">2</div>
+          <div class="step-icon">⚗️</div>
+          <div class="step-title">Glycolysis</div>
+          <div class="step-desc">Glucose is broken down in the cytoplasm into pyruvate, releasing a small amount of energy (ATP).</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">3</div>
+          <div class="step-icon">🔥</div>
+          <div class="step-title">Krebs Cycle</div>
+          <div class="step-desc">In the mitochondria, pyruvate is further broken down, releasing CO₂ and capturing more energy carriers.</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">4</div>
+          <div class="step-icon">⚡</div>
+          <div class="step-title">ATP Produced</div>
+          <div class="step-desc">The energy carrier ATP is made in large quantities — this powers every activity in the cell and the body.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-replication">
+      <div class="process-steps">
+        <div class="process-step">
+          <div class="step-num">1</div>
+          <div class="step-icon">🧬</div>
+          <div class="step-title">DNA Unwinds</div>
+          <div class="step-desc">The double helix of DNA is unwound by enzymes, exposing the two strands as templates.</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">2</div>
+          <div class="step-icon">🔗</div>
+          <div class="step-title">New Strands Form</div>
+          <div class="step-desc">Each original strand serves as a template. New complementary bases are added by DNA polymerase.</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">3</div>
+          <div class="step-icon">✅</div>
+          <div class="step-title">Proofreading</div>
+          <div class="step-desc">Errors are identified and corrected, ensuring a near-perfect copy of the genetic information.</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">4</div>
+          <div class="step-icon">🔀</div>
+          <div class="step-title">Two Identical Copies</div>
+          <div class="step-desc">Two complete, identical DNA molecules are produced — ready for cell division.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-transcription">
+      <div class="process-steps">
+        <div class="process-step">
+          <div class="step-num">1</div>
+          <div class="step-icon">📖</div>
+          <div class="step-title">Gene is Read</div>
+          <div class="step-desc">A specific gene on the DNA is "read" by RNA polymerase, which moves along the strand.</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">2</div>
+          <div class="step-icon">📋</div>
+          <div class="step-title">mRNA is Made</div>
+          <div class="step-desc">A messenger RNA (mRNA) molecule is produced as a copy of the gene sequence.</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">3</div>
+          <div class="step-icon">🏭</div>
+          <div class="step-title">Translation</div>
+          <div class="step-desc">Ribosomes read the mRNA and assemble amino acids into a protein chain according to the code.</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">4</div>
+          <div class="step-icon">🧪</div>
+          <div class="step-title">Protein Function</div>
+          <div class="step-desc">The finished protein folds into its shape and performs its role — enzyme, hormone, structural protein, etc.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-division">
+      <div class="process-steps">
+        <div class="process-step">
+          <div class="step-num">1</div>
+          <div class="step-icon">📦</div>
+          <div class="step-title">Cell Grows</div>
+          <div class="step-desc">The cell increases in size, duplicates its DNA, and prepares all its machinery for division.</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">2</div>
+          <div class="step-icon">🔢</div>
+          <div class="step-title">Chromosomes Align</div>
+          <div class="step-desc">Chromosomes condense and line up at the centre of the cell, ready to be pulled apart.</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">3</div>
+          <div class="step-icon">✂️</div>
+          <div class="step-title">Cell Splits</div>
+          <div class="step-desc">The cell divides into two daughter cells, each receiving an identical set of chromosomes.</div>
+        </div>
+        <div class="process-step">
+          <div class="step-num">4</div>
+          <div class="step-icon">🌱</div>
+          <div class="step-title">Growth & Repair</div>
+          <div class="step-desc">New cells replace worn-out or damaged ones, driving growth and maintaining healthy tissues and organs.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <p>Designed for curious minds — secondary to graduate level &nbsp;·&nbsp; <strong>Living Hierarchy</strong></p>
+  <p style="margin-top:0.5rem; font-size:0.75rem; color: #4a5568;">All life is connected. From the cell that powers you, to the organism you are.</p>
+</footer>
+
+<script>
+// --- PARTICLES ---
+const particleContainer = document.getElementById('particles');
+const colors = ['#4ade80','#38bdf8','#f472b6','#fb923c','#a78bfa'];
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 4 + 2;
+  p.style.cssText = `
+    width: ${size}px; height: ${size}px;
+    left: ${Math.random() * 100}%;
+    background: ${colors[Math.floor(Math.random() * colors.length)]};
+    animation-duration: ${Math.random() * 20 + 15}s;
+    animation-delay: ${Math.random() * -20}s;
+  `;
+  particleContainer.appendChild(p);
+}
+
+// --- CANVAS ANIMATIONS ---
+function setupCanvas(canvasId, drawFn) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const parent = canvas.parentElement;
+  canvas.width = parent.offsetWidth || 400;
+  canvas.height = parent.offsetHeight || 280;
+  const ctx = canvas.getContext('2d');
+  let frame = 0;
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawFn(ctx, canvas.width, canvas.height, frame);
+    frame++;
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// Cell animation — pulsing membrane + organelles
+setupCanvas('cellCanvas', (ctx, w, h, f) => {
+  ctx.save();
+  const cx = w / 2, cy = h / 2;
+  const pulse = Math.sin(f * 0.03) * 8;
+  // Outer membrane
+  const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 90 + pulse);
+  grad.addColorStop(0, 'rgba(74,222,128,0.2)');
+  grad.addColorStop(1, 'rgba(74,222,128,0.03)');
+  ctx.beginPath();
+  ctx.arc(cx, cy, 90 + pulse, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(74,222,128,0.6)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // Nucleus
+  ctx.beginPath();
+  ctx.arc(cx, cy, 28 + pulse * 0.3, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(74,222,128,0.25)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(74,222,128,0.8)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // Organelles
+  const orgs = [{x:-35, y:-20, r:10}, {x:35, y:25, r:8}, {x:-20, y:35, r:6}, {x:45, y:-10, r:7}];
+  orgs.forEach(o => {
+    const ox = cx + o.x + Math.sin(f * 0.02 + o.r) * 3;
+    const oy = cy + o.y + Math.cos(f * 0.015 + o.r) * 2;
+    ctx.beginPath();
+    ctx.arc(ox, oy, o.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(74,222,128,0.2)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(74,222,128,0.5)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+  ctx.restore();
+});
+
+// Tissue animation — grid of cells
+setupCanvas('tissueCanvas', (ctx, w, h, f) => {
+  ctx.save();
+  const cols = 5, rows = 4;
+  const cw = w / cols, ch = h / rows;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cx = c * cw + cw / 2;
+      const cy = r * ch + ch / 2;
+      const wave = Math.sin(f * 0.04 + c * 0.5 + r * 0.8) * 0.3 + 0.7;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.min(cw, ch) * 0.3, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(56,189,248,${0.1 * wave})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(56,189,248,${0.5 * wave})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+});
+
+// Organ animation — beating heart shape
+setupCanvas('organCanvas', (ctx, w, h, f) => {
+  ctx.save();
+  const cx = w / 2, cy = h / 2;
+  const beat = 1 + Math.pow(Math.max(0, Math.sin(f * 0.06)), 8) * 0.15;
+  ctx.translate(cx, cy);
+  ctx.scale(beat, beat);
+  ctx.beginPath();
+  // Heart path
+  ctx.moveTo(0, 20);
+  ctx.bezierCurveTo(40, -10, 70, -40, 40, -60);
+  ctx.bezierCurveTo(20, -75, 0, -55, 0, -40);
+  ctx.bezierCurveTo(0, -55, -20, -75, -40, -60);
+  ctx.bezierCurveTo(-70, -40, -40, -10, 0, 20);
+  ctx.closePath();
+  const g = ctx.createRadialGradient(0, -20, 5, 0, -20, 70);
+  g.addColorStop(0, 'rgba(244,114,182,0.5)');
+  g.addColorStop(1, 'rgba(244,114,182,0.08)');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(244,114,182,0.8)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+});
+
+// System animation — network of nodes
+setupCanvas('systemCanvas', (ctx, w, h, f) => {
+  ctx.save();
+  const nodes = [
+    {x: 0.5, y: 0.15}, {x: 0.2, y: 0.4}, {x: 0.8, y: 0.4},
+    {x: 0.35, y: 0.7}, {x: 0.65, y: 0.7}, {x: 0.5, y: 0.85}
+  ];
+  const edges = [[0,1],[0,2],[1,3],[2,4],[3,5],[4,5],[1,2],[3,4]];
+  // Draw edges
+  edges.forEach(([a, b]) => {
+    const pulse = Math.sin(f * 0.05 + a + b) * 0.5 + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(nodes[a].x * w, nodes[a].y * h);
+    ctx.lineTo(nodes[b].x * w, nodes[b].y * h);
+    ctx.strokeStyle = `rgba(251,146,60,${0.2 + 0.3 * pulse})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
+  // Draw nodes
+  nodes.forEach((n, i) => {
+    const r = 10 + Math.sin(f * 0.04 + i) * 2;
+    ctx.beginPath();
+    ctx.arc(n.x * w, n.y * h, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(251,146,60,0.2)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(251,146,60,0.8)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
+  ctx.restore();
+});
+
+// Organism animation — human silhouette glow
+setupCanvas('organismCanvas', (ctx, w, h, f) => {
+  ctx.save();
+  const cx = w / 2, cy = h / 2;
+  const glow = Math.sin(f * 0.03) * 0.5 + 0.5;
+  // Body glow
+  const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 80);
+  g.addColorStop(0, `rgba(167,139,250,${0.3 + glow * 0.2})`);
+  g.addColorStop(1, 'rgba(167,139,250,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  // Simple figure
+  const s = Math.min(w, h) * 0.55;
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = `rgba(167,139,250,${0.6 + glow * 0.3})`;
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  // Head
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.38, s * 0.12, 0, Math.PI * 2);
+  ctx.stroke();
+  // Body
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.26);
+  ctx.lineTo(0, s * 0.1);
+  ctx.stroke();
+  // Arms
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.22, -s * 0.1);
+  ctx.lineTo(s * 0.22, -s * 0.1);
+  ctx.stroke();
+  // Legs
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.1);
+  ctx.lineTo(-s * 0.15, s * 0.38);
+  ctx.moveTo(0, s * 0.1);
+  ctx.lineTo(s * 0.15, s * 0.38);
+  ctx.stroke();
+  ctx.restore();
+});
+
+// --- TABS ---
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// --- SMOOTH SCROLL ---
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href')).scrollIntoView({behavior: 'smooth'});
+  });
+});
+</script>
+</body>
+</html>
